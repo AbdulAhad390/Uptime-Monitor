@@ -1,18 +1,48 @@
-version: "3.8"
+version: "3.9"
+
 services:
   backend:
-    build: ./backend
-    container_name: monitor_backend
+    build:
+      context: ./Backend
+      dockerfile: Dockerfile
+    container_name: uptime-backend
+    working_dir: /app
     ports:
       - "5000:5000"
     environment:
-      - MONGO_URI=${mongodb+srv://ahad304567:uptimemonitor@uptimecluster.2clh943.mongodb.net/uptimeDB?retryWrites=true&w=majority&appName=UptimeCluster}
+      - NODE_ENV=development
       - PORT=5000
+      - MONGO_URL=mongodb://mongo:27017/uptime_db
+    volumes:
+      - ./Backend:/app
+      - /app/node_modules
+    depends_on:
+      - mongo
 
   frontend:
-    build: ./frontend
-    container_name: monitor_frontend
+    build:
+      context: ./Frontend
+      dockerfile: Dockerfile
+    container_name: uptime-frontend
+    working_dir: /app
     ports:
-      - "3000:80"
+      - "5173:80"
+    environment:
+      - NODE_ENV=development
+      - VITE_API_URL=http://localhost:5000
+    volumes:
+      - ./Frontend:/app
+      - /app/node_modules
     depends_on:
       - backend
+
+  mongo:
+    image: mongo:6
+    container_name: uptime-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+volumes:
+  mongo_data:

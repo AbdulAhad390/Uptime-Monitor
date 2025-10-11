@@ -18,12 +18,12 @@ export default function Modal({ isOpen, onClose, onMonitorAdded }) {
       const res = await axios.post("/api/monitors", { name, url });
 
       if (res.status === 201) {
-        setMessage("✅ Monitor added successfully!");
+        setMessage(" Monitor added successfully!");
 
-        // ✅ Immediately refresh parent data (Dashboard)
+        //  Immediately refresh parent data (Dashboard)
         if (onMonitorAdded) onMonitorAdded();
 
-        // ✅ Reset form and close modal
+        //  Reset form and close modal
         setName("");
         setUrl("");
         setTimeout(() => {

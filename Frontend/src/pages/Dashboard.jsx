@@ -1,86 +1,76 @@
 import React, { useEffect, useState } from "react";
 import Navbar from "../components/Navbar";
-import { io } from "socket.io-client";
 
 export default function Dashboard() {
   const [monitors, setMonitors] = useState([]);
   const [recentActivity, setRecentActivity] = useState([]);
-  const [history, setHistory] = useState([]);
-  const [showHistory, setShowHistory] = useState(false);
-  const [selectedMonitor, setSelectedMonitor] = useState(null);
+  const [loading, setLoading] = useState(false);
 
+  // Fetch all monitors
   const fetchMonitors = async () => {
-    const res = await fetch("http://localhost:5000/api/monitors");
-    const data = await res.json();
-    setMonitors(data);
+    try {
+      const res = await fetch("/api/monitors");
+      const data = await res.json();
+      setMonitors(data);
+    } catch (err) {
+      console.error("Error fetching monitors:", err);
+    }
   };
 
+  // Fetch recent activity (last 5)
   const fetchRecentActivity = async () => {
-    const res = await fetch("http://localhost:5000/api/monitors/activity");
-    const data = await res.json();
-    setRecentActivity(data);
+    try {
+      const res = await fetch("/api/monitors/activity");
+      const data = await res.json();
+      setRecentActivity(data);
+    } catch (err) {
+      console.error("Error fetching activity:", err);
+    }
   };
 
+  // Real-time auto-refresh every 10 seconds
   useEffect(() => {
     fetchMonitors();
     fetchRecentActivity();
 
-    const socket = io("http://localhost:5000");
-
-    socket.on("monitorAdded", (newMonitor) => {
-      setMonitors((prev) => [newMonitor, ...prev]);
+    const interval = setInterval(() => {
+      fetchMonitors();
       fetchRecentActivity();
-    });
+    }, 10000); // 
 
-    socket.on("monitorUpdated", (updated) => {
-      setMonitors((prev) =>
-        prev.map((m) => (m._id === updated._id ? updated : m))
-      );
-      fetchRecentActivity();
-    });
-
-    socket.on("monitorDeleted", (id) => {
-      setMonitors((prev) => prev.filter((m) => m._id !== id));
-      fetchRecentActivity();
-    });
-
-    return () => socket.disconnect();
+    return () => clearInterval(interval);
   }, []);
 
-  // 🟠 Pause/Resume
-  const togglePause = async (id) => {
-    await fetch(`http://localhost:5000/api/monitors/${id}/pause`, {
-      method: "PATCH",
-    });
+  // Called from Modal when new monitor added
+  const handleMonitorAdded = async () => {
+    await fetchMonitors();
+    await fetchRecentActivity();
   };
 
-  // 🗑 Delete
+  const pauseMonitor = async (id) => {
+    await fetch(`/api/monitors/${id}/pause`, { method: "PATCH" });
+    await fetchMonitors();
+    await fetchRecentActivity();
+  };
+
   const deleteMonitor = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this monitor?")) return;
-    await fetch(`http://localhost:5000/api/monitors/${id}`, {
-      method: "DELETE",
-    });
-  };
-
-  // 🕓 View History
-  const viewHistory = async (id) => {
-    const res = await fetch(`http://localhost:5000/api/monitors/${id}/history`);
-    const data = await res.json();
-    setSelectedMonitor(id);
-    setHistory(data);
-    setShowHistory(true);
+    await fetch(`/api/monitors/${id}`, { method: "DELETE" });
+    await fetchMonitors();
+    await fetchRecentActivity();
   };
 
   return (
     <div className="min-h-screen bg-gray-950 text-white">
-      <Navbar onMonitorAdded={fetchMonitors} />
+      <Navbar onMonitorAdded={handleMonitorAdded} />
 
       <div className="p-8 grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Monitors Section */}
         <div className="md:col-span-2">
           <h2 className="text-2xl font-bold mb-4">🌐 Monitors</h2>
 
-          {monitors.length === 0 ? (
+          {loading ? (
+            <p className="text-gray-400">Refreshing...</p>
+          ) : monitors.length === 0 ? (
             <p className="text-gray-400">No monitors yet</p>
           ) : (
             monitors.map((m) => (
@@ -102,25 +92,19 @@ export default function Dashboard() {
                         : "bg-yellow-700"
                     }`}
                   >
-                    {m.paused ? "PAUSED" : m.status.toUpperCase()}
+                    {m.status}
                   </span>
                   <button
-                    onClick={() => togglePause(m._id)}
-                    className="bg-yellow-600 px-2 py-1 rounded hover:bg-yellow-700"
+                    onClick={() => pauseMonitor(m._id)}
+                    className="bg-yellow-600 hover:bg-yellow-700 px-3 py-1 rounded-lg text-sm"
                   >
                     {m.paused ? "▶ Resume" : "⏸ Pause"}
                   </button>
                   <button
-                    onClick={() => viewHistory(m._id)}
-                    className="bg-blue-600 px-2 py-1 rounded hover:bg-blue-700"
-                  >
-                    📜 History
-                  </button>
-                  <button
                     onClick={() => deleteMonitor(m._id)}
-                    className="bg-red-600 px-2 py-1 rounded hover:bg-red-700"
+                    className="bg-red-600 hover:bg-red-700 px-3 py-1 rounded-lg text-sm"
                   >
-                    ❌ Delete
+                    🗑 Delete
                   </button>
                 </div>
               </div>
@@ -164,54 +148,6 @@ export default function Dashboard() {
           )}
         </div>
       </div>
-
-      {/* History Modal */}
-      {showHistory && (
-        <div
-          className="fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center"
-          onClick={() => setShowHistory(false)}
-        >
-          <div
-            className="bg-gray-800 rounded-lg p-6 w-full max-w-md"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h3 className="text-xl font-bold mb-3">📜 History Logs</h3>
-            {history.length === 0 ? (
-              <p className="text-gray-400 text-sm">No history available</p>
-            ) : (
-              <ul className="space-y-2 text-sm">
-                {history.map((h, i) => (
-                  <li key={i} className="border-b border-gray-700 pb-1">
-                    <p>
-                      <span
-                        className={`font-semibold ${
-                          h.status === "up"
-                            ? "text-green-400"
-                            : h.status === "down"
-                            ? "text-red-400"
-                            : "text-yellow-400"
-                        }`}
-                      >
-                        {h.status.toUpperCase()}
-                      </span>{" "}
-                      - {new Date(h.timestamp).toLocaleString()}
-                    </p>
-                    <p className="text-gray-400 text-xs">
-                      Response Time: {h.responseTime} ms
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <button
-              onClick={() => setShowHistory(false)}
-              className="mt-4 w-full bg-red-600 py-2 rounded hover:bg-red-700"
-            >
-              Close
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
