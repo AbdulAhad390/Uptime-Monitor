@@ -4,8 +4,8 @@ const Monitor = require('../models/Monitor');
 // Add new website to monitor
 exports.addWebsite = async (req, res) => {
   try {
-    const { url, userEmail } = req.body;
-    const newMonitor = new Monitor({ url, userEmail });
+    const { url, username } = req.body;
+    const newMonitor = new Monitor({ url, username });
     await newMonitor.save();
     res.json({ message: 'Website added successfully!' });
   } catch (err) {

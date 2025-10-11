@@ -6,7 +6,7 @@
 - Clicking "Add Monitor" opens a modal
 
 ✅ **Add Monitor Modal**
-- Contains form fields for URL and email
+- Contains form fields for URL and username
 - Save button functionality
 - Form validation
 - Loading states
@@ -50,7 +50,7 @@ The frontend will run on http://localhost:5173 (or similar Vite port)
 ## Usage
 
 1. **Add a Monitor**: Click the "Add Monitor" button in the navbar
-2. **Fill the Form**: Enter a website URL and your email address
+2. **Fill the Form**: Enter a website URL and your username
 3. **Save**: Click "Add Monitor" to save (you'll see a success toast)
 4. **View Monitors**: Your monitors will appear as cards on the main screen
 5. **Manage Monitors**: 

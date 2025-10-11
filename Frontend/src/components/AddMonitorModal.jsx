@@ -2,22 +2,22 @@ import React, { useState } from 'react'
 
 export default function AddMonitorModal({ isOpen, onClose, onSubmit, loading }) {
   const [url, setUrl] = useState('')
-  const [email, setEmail] = useState('')
+  const [username, setUsername] = useState('')
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    if (!url || !email) {
+    if (!url || !username) {
       alert('Please fill in all fields')
       return
     }
-    onSubmit({ url, userEmail: email })
+    onSubmit({ url, username })
     setUrl('')
-    setEmail('')
+    setUsername('')
   }
 
   const handleClose = () => {
     setUrl('')
-    setEmail('')
+    setUsername('')
     onClose()
   }
 
@@ -55,15 +55,15 @@ export default function AddMonitorModal({ isOpen, onClose, onSubmit, loading }) 
           </div>
 
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-2">
-              Email Address
+            <label htmlFor="username" className="block text-sm font-medium text-gray-300 mb-2">
+              Username
             </label>
             <input
-              type="email"
-              id="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="your@email.com"
+              type="text"
+              id="username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="your_username"
               className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               required
             />

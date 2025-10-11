@@ -75,7 +75,7 @@ function MonitorCard({m, onDelete, onTogglePause}){
         </div>
         <div className="text-sm text-gray-400 mt-2 flex items-center space-x-4">
           <div>⏱ {getLastChecked(m.lastChecked)}</div>
-          <div>📧 {m.userEmail}</div>
+          <div>👤 {m.username}</div>
         </div>
         <div className="mt-3 flex items-center space-x-2">
           <button 

@@ -4,7 +4,7 @@ const monitorSchema = new mongoose.Schema({
   url: { type: String, required: true },
   status: { type: String, enum: ['up', 'down'], default: 'up' },
   lastChecked: { type: Date, default: Date.now },
-  userEmail: { type: String, required: true },
+  username: { type: String, required: true },
   paused: { type: Boolean, default: false }
 });
 
