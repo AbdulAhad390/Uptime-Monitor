@@ -19,13 +19,13 @@ jobs:
       - name:  Build & push backend image
         run: |
           cd Backend
-          docker build -t ahadsaleem276/uptime/Backend:latest ./Backend
+          docker build -t ahadsaleem276/uptime/backend:latest .
           # docker push ahadsaleem276/uptime/Backend:latest
 
       - name:  Build & push frontend image
         run: |
           cd Frontend
-          docker build -t  ahadsaleem276/uptime/Frontedn :latest ./Frontend
+          docker build -t  ahadsaleem276/uptime/frontend :latest .
           # docker push ahadsaleem276/uptime/Frontend:latest
 
      
