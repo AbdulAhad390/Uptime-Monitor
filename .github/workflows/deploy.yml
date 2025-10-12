@@ -1,0 +1,46 @@
+name: CI/CD to AWS ECS
+
+on:
+  push:
+    branches: ["main"]
+
+jobs:
+  deploy:
+    name: Build & Deploy to AWS ECS
+    runs-on: ubuntu-latest
+
+    steps:
+      - name:  Checkout repository
+        uses: actions/checkout@v4
+
+      - name:  Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name:  Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-south-1  # change this to your region
+
+      - name:  Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name:  Build & push backend image
+        run: |
+          docker build -t ${{ secrets.ECR_BACKEND_REPO }}:latest ./Backend
+          docker push ${{ secrets.ECR_BACKEND_REPO }}:latest
+
+      - name:  Build & push frontend image
+        run: |
+          docker build -t ${{ secrets.ECR_FRONTEND_REPO }}:latest ./Frontend
+          docker push ${{ secrets.ECR_FRONTEND_REPO }}:latest
+
+      - name:  Deploy to ECS
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v1
+        with:
+          task-definition: ecs-task.json
+          service: uptime-service
+          cluster: uptime-cluster
+          wait-for-service-stability: true
