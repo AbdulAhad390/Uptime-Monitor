@@ -18,7 +18,7 @@ jobs:
         
       - name: Build & push backend image
         run: |
-          cd Backend
+          cd backend
           docker build -t ahadsaleem276/uptime-backend:latest .
           # docker push ahadsaleem276/uptime-backend:latest
 
