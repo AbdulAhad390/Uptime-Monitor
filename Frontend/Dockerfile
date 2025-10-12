@@ -6,5 +6,5 @@ RUN npm install
 COPY . .
 
 EXPOSE 5173
-RUN chmod +x .
+RUN chmod +x vite.config.js
 CMD ["npm", "run", "dev"]
