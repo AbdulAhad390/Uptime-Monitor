@@ -2,7 +2,7 @@ name: CI/CD to AWS ECS
 
 on:
   push:
-    branches: ["main , Dev"]
+    branches: ["main" , "Dev"]
 
 jobs:
   deploy:
