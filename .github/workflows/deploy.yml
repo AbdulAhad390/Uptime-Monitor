@@ -25,5 +25,6 @@ jobs:
       - name: Build & push frontend image
         run: |
           cd Frontend
+          chmod +x vite.config.js
           docker build -t ahadsaleem276/uptime-frontend:latest .
           # docker push ahadsaleem276/uptime-frontend:latest
