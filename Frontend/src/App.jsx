@@ -6,7 +6,7 @@ import ActivityPanel from './components/ActivityPanel.jsx'
 import AddMonitorModal from './components/AddMonitorModal.jsx'
 import { ToastContainer } from './components/Toast.jsx'
 
-const BACKEND_URL = 'http://13.60.197.154:5000/api/monitor'
+const BACKEND_URL = 'http://56.228.25.76:5000/api/monitor'
 
 export default function App(){
   const [monitors, setMonitors] = useState([])
