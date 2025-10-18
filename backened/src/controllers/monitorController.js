@@ -58,3 +58,14 @@ exports.togglePause = async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 };
+
+// Manual trigger for uptime check
+exports.triggerUptimeCheck = async (req, res) => {
+  try {
+    const checkWebsiteStatus = require('../uptimeChecker');
+    await checkWebsiteStatus();
+    res.json({ message: 'Uptime check triggered successfully!' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};

@@ -120,6 +120,29 @@ export default function App(){
     }
   }
 
+  // Manual trigger uptime check
+  const checkUptime = async () => {
+    try {
+      setLoading(true)
+      const response = await fetch(`${BACKEND_URL}/check-uptime`, {
+        method: 'POST',
+      })
+      
+      if (!response.ok) throw new Error('Failed to trigger uptime check')
+      
+      fetchMonitors() // Refresh the list
+      setError('')
+      showToast('success', 'Uptime Check', 'Checking all monitors now...')
+    } catch (err) {
+      const errorMsg = 'Failed to trigger uptime check: ' + err.message
+      setError(errorMsg)
+      showToast('error', 'Error', errorMsg)
+      console.error('Error triggering uptime check:', err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   // Calculate stats from monitors data
   const calculateStats = () => {
     const total = monitors.length
@@ -142,7 +165,10 @@ export default function App(){
 
   return (
     <div className="min-h-screen text-gray-200">
-      <Navbar onAddMonitor={() => setModalOpen(true)} />
+      <Navbar 
+        onAddMonitor={() => setModalOpen(true)}
+        onCheckUptime={checkUptime}
+      />
       <main className="max-w-6xl mx-auto px-6 py-8">
         {error && (
           <div className="bg-red-900 border border-red-700 text-red-200 px-4 py-3 rounded mb-4">
