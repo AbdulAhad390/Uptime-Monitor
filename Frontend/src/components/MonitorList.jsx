@@ -48,10 +48,10 @@ function MonitorCard({m, onDelete, onTogglePause}){
     onTogglePause(m._id)
   }
 
-  const handleHistory = () => {
-    // TODO: Implement history functionality
-    alert('History functionality coming soon!')
-  }
+  // const handleHistory = () => {
+  //   // TODO: Implement history functionality
+  //   alert('History functionality coming soon!')
+  // }
 
   return (
     <div className="bg-[#0f1720] p-4 rounded-lg border border-gray-800 flex items-start justify-between">
@@ -88,12 +88,12 @@ function MonitorCard({m, onDelete, onTogglePause}){
           >
             {m.paused ? 'Resume' : 'Pause'}
           </button>
-          <button 
+          {/* <button 
             onClick={handleHistory}
             className="px-3 py-1 bg-gray-800 rounded-md text-sm hover:bg-gray-700 transition-colors"
           >
             History
-          </button>
+          </button> */}
           <button 
             onClick={handleDelete}
             className="px-3 py-1 bg-red-800 rounded-md text-sm hover:bg-red-700 transition-colors"

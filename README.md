@@ -25,9 +25,18 @@
 
 ✅ **Backend Integration**
 - Full CRUD operations for monitors
-- API endpoints: GET /all, POST /add, DELETE /delete/:id, PATCH /toggle-pause/:id
+- API endpoints: GET /all, POST /add, DELETE /delete/:id, PATCH /toggle-pause/:id, POST /check-uptime
 - Pause/unpause functionality with database persistence
+- Advanced uptime checking with HTTP status code validation
 - CORS enabled for frontend communication
+
+✅ **Advanced Uptime Monitoring**
+- Checks websites every 2 minutes automatically
+- Detects 404, 500, and other HTTP error status codes as "DOWN"
+- Only 2xx status codes considered as "UP"
+- Handles network errors, timeouts, and DNS failures
+- Skips paused monitors during checks
+- Manual "Check Now" button for immediate status updates
 
 ## How to Run
 
@@ -57,7 +66,38 @@ The frontend will run on http://localhost:5173 (or similar Vite port)
    - **Pause/Resume**: Click to pause monitoring (gray indicator) or resume
    - **Delete**: Click to remove a monitor (with confirmation)
    - **History**: Coming soon feature
-6. **Toast Notifications**: Get instant feedback for all actions
+6. **Check Status**: Click "🔍 Check Now" to manually trigger uptime checks
+7. **Toast Notifications**: Get instant feedback for all actions
+
+## Uptime Monitoring Details
+
+The system now properly detects website issues:
+
+- **✅ UP**: Only 2xx status codes (200, 201, 202, etc.)
+- **❌ DOWN**: 4xx errors (404, 403, etc.), 5xx errors (500, 502, etc.)
+- **❌ DOWN**: "This site can't be reached" errors (DNS failures)
+- **❌ DOWN**: Network errors, timeouts, connection refused
+- **❌ DOWN**: Server down, host unreachable, network unreachable
+- **⏸️ PAUSED**: Monitors are skipped during checks
+
+**Automatic Checks**: Every 2 minutes
+**Manual Checks**: Click "Check Now" button anytime
+
+## Testing Error Scenarios
+
+You can test different error types by adding these URLs as monitors:
+
+- `https://httpstat.us/404` - 404 Not Found
+- `https://httpstat.us/500` - 500 Server Error  
+- `https://nonexistent-domain-12345.com` - "Site can't be reached" (DNS error)
+- `https://192.168.1.999:8080` - Connection refused
+- `https://google.com` - Working site (should show UP)
+
+Run the test script to see error handling:
+```bash
+cd backened
+node test-errors.js
+```
 
 ## Environment Setup
 

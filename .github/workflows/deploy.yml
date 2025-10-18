@@ -1,0 +1,32 @@
+name: CI/CD to AWS ECS
+
+on:
+  push:
+    branches: "devops"
+
+jobs:
+  deploy:
+    name: Build & Deploy to AWS ECS
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        
+      - name: Build & push backend image
+        run: |
+          cd backened
+          docker build -t ahadsaleem276/uptime-backend:latest .
+
+      - name: Build & push frontend image
+        run: |
+          cd Frontend
+          chmod +x vite.config.js
+          docker build -t ahadsaleem276/uptime-frontend:latest .
+
+      - name: Run Container
+        run: |
+          docker stop uptime-frontend uptime-backend
+          docker container prune -f 
+          docker run -d -p 80:5173 --name uptime-frontend ahadsaleem276/uptime-frontend
+          docker run -d -p 5000:5000 --name uptime-backend ahadsaleem276/uptime-backend 
